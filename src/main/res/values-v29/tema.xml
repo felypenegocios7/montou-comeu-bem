@@ -1,0 +1,11 @@
+<resources>
+    <style name="Tema" parent="@android:style/Theme.DeviceDefault.DayNight">
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionBar">false</item>
+        <item name="android:statusBarColor">@color/barra</item>
+        <item name="android:navigationBarColor">@color/barra</item>
+        <item name="android:windowLightStatusBar">@bool/clara</item>
+        <item name="android:windowLightNavigationBar">@bool/clara</item>
+        <item name="android:windowBackground">@color/barra</item>
+    </style>
+</resources>

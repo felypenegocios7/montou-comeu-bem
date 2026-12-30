@@ -1,0 +1,74 @@
+name: App
+on:
+  push:
+    branches: [main, lancamento]
+permissions:
+  contents: write
+jobs:
+  montar:
+    if: github.ref_name == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.13' }
+      - run: gradle --no-daemon lintVitalRelease assembleRelease assembleDebug
+      - run: mkdir saida && cp build/outputs/apk/release/*.apk saida/sem-assinatura.apk && cp build/outputs/apk/debug/*.apk saida/teste.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: saida }
+
+  # Na main testa a versão de teste por dentro; na lancamento abre o app assinado
+  testar:
+    needs: montar
+    if: always() && (github.ref_name == 'lancamento' || needs.montar.result == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix: { api: [34, 35] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - if: github.ref_name == 'main'
+        uses: actions/download-artifact@v4
+        with: { name: apk, path: saida }
+      - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: bash -c "set -o pipefail; node teste/app.mjs ${{ github.ref_name == 'main' && 'saida/teste.apk' || 'montou-comeu-bem.apk' }} ${{ matrix.api }} 2>&1 | tee registro-${{ matrix.api }}.txt"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: 'telas-${{ matrix.api }}', path: '*-${{ matrix.api }}*.*' }
+
+  # Deixa o APK sem assinatura e as telas do teste numa branch, para assinar fora do GitHub
+  guardar:
+    needs: [montar, testar]
+    if: always() && needs.montar.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: ../baixados, merge-multiple: true }
+      - run: |
+          git checkout --orphan montagem && git rm -rfq . && cp ../baixados/* .
+          git config user.name 'github-actions[bot]' && git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f . && git commit -qm "Montagem de ${GITHUB_SHA::7}" && git push -f origin montagem
+
+  lancar:
+    needs: testar
+    if: always() && github.ref_name == 'lancamento' && needs.testar.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          V=$(sed -n "s/.*versionName '\(.*\)'/\1/p" build.gradle)
+          gh release create "v$V" montou-comeu-bem.apk --target main --title "Montou, comeu bem $V" --notes-file NOTAS.md

@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Montou, comeu bem</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f3b2a6">
+<link rel="icon" href="icone-192.png">
+<style>
+@font-face{font-family:Nunito;font-weight:400 800;src:url(nunito.woff2) format('woff2')}
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#1e1412);--ink:light-dark(#33211c,#fbeee9);--soft:light-dark(#6d5149,#d3b9b0);
+--pano:light-dark(#fbe3de,#4a211c);--listra:light-dark(#ee9c8c80,#7a352b80);--card:light-dark(#fff,#2b1c19);
+--linha:light-dark(#ecd5ce,#523731);--verde:light-dark(#2c6e49,#235a3b);--verm:light-dark(#a93220,#ff9c8a);
+--amar:light-dark(#fce9b8,#4b3a14);--botao:#a93220}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:72px}
+h1,h2,h3,p,ul,ol{margin:0}h1,h2,h3{line-height:1.1;font-weight:800;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,4vw,38px)}h3{font-size:21px}
+img{display:block;max-width:100%;height:auto}
+section,footer{padding:clamp(36px,6vw,72px) max(16px,calc(50vw - 560px))}
+section>p{margin-top:8px;max-width:60ch;color:var(--soft)}
+button{font:800 16px/1.2 Nunito,system-ui,sans-serif;min-height:44px;padding:10px 18px;border:2px solid var(--linha);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer;transition:transform .12s ease-out}
+button:active{transform:scale(.97)}
+button[aria-pressed=true],.forte{background:var(--botao);border-color:var(--botao);color:#fff}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.linha{display:flex;flex-wrap:wrap;gap:8px}
+
+nav{position:fixed;z-index:5;inset:auto 0 0;display:flex;background:var(--card);border-top:1px solid var(--linha);padding-bottom:env(safe-area-inset-bottom)}
+nav b{display:none}
+nav a{flex:1;display:grid;justify-items:center;align-content:center;gap:2px;min-height:60px;font-size:13px;font-weight:600;color:var(--soft);text-decoration:none}
+nav a[aria-current]{color:var(--verm);font-weight:800}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+#prato{background:repeating-linear-gradient(0deg,var(--listra) 0 36px,#0000 36px 72px),repeating-linear-gradient(90deg,var(--listra) 0 36px,#0000 36px 72px),var(--pano);display:grid;gap:20px;padding-block:20px 32px}
+.painel{background:var(--card);border-radius:24px;padding:22px}
+.painel>p{margin:8px 0 16px;color:var(--soft)}
+.disco{position:relative;width:min(100%,520px);aspect-ratio:1;margin:auto;border-radius:50%;padding:18px;background:conic-gradient(#c8402b 0 25%,#f2c14e 0 50%,#2c6e49 0);box-shadow:0 14px 0 #33211c26}
+.disco img{width:100%;height:100%;object-fit:cover;border-radius:50%;border:clamp(10px,2.4vw,18px) solid #fff}
+.disco span{position:absolute;padding:4px 12px;border-radius:999px;font-weight:800;font-size:15px}
+.disco span:nth-of-type(1){left:0;bottom:16%;background:#2c6e49;color:#fff}
+.disco span:nth-of-type(2){right:0;top:12%;background:#a93220;color:#fff}
+.disco span:nth-of-type(3){right:0;bottom:12%;background:#f2c14e;color:#33211c}
+#carnes button{padding-inline:14px}
+#lista{list-style:none;padding:0;margin:14px 0 18px}
+#lista li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--linha)}
+#lista b::before{content:'';display:block;width:34px;height:8px;border-radius:4px;margin-bottom:4px;background:#2c8a58}
+#lista li:nth-child(2) b::before{background:#c8402b}#lista li:nth-child(3) b::before{background:#f2c14e}
+
+#receitas{background:var(--amar)}#receitas>p{color:var(--ink)}
+.tres{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:20px;margin-top:24px}
+.tres article{background:var(--card);border-radius:24px;overflow:clip}
+.tres img{width:100%;aspect-ratio:3/2;object-fit:cover}
+.tres article>div{padding:18px 20px 22px}
+.tres ol{padding-left:22px;margin:10px 0}.tres li+li{margin-top:6px}
+.lanche{display:grid;gap:20px;align-items:center;margin-top:28px}
+.lanche img{width:100%;aspect-ratio:2;object-fit:cover;border-radius:24px}
+
+.faixa{display:grid;grid-auto-flow:column;grid-auto-columns:min(82%,320px);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;margin:20px -16px 0;padding:0 16px 8px}
+.faixa article{scroll-snap-align:center;background:var(--card);border-radius:24px;overflow:clip}
+.faixa img{width:100%;aspect-ratio:3/2;object-fit:cover}
+.faixa div{padding:16px 18px 20px}.faixa p{margin-top:8px}
+#cardapio,#medidas details{background:var(--card);border-radius:24px;padding:8px 20px;margin-top:16px}#medidas details{margin-top:10px}
+.item{display:grid;grid-template-columns:104px minmax(0,1fr);gap:4px 14px;padding:12px 0}.item+.item{border-top:1px solid var(--linha)}
+.item:has(img){grid-template-columns:76px minmax(0,1fr);align-items:center}.item img{width:76px;height:76px;object-fit:cover;border-radius:18px}
+.item div>*{display:block}.item small{font-size:15px;color:var(--soft)}
+#medidas summary::after{content:'+';margin-left:auto;font-size:26px}#medidas [open] summary::after{content:'\2212'}
+@media(min-width:800px){#medidas details[open]{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}#medidas summary{grid-column:1/-1}#medidas details[open]::details-content{display:contents}}
+.campo{display:flex;align-items:center;gap:10px;margin:14px 0 0;padding:0;border:0;font-weight:800}
+.campo input{width:88px;height:48px;accent-color:auto}
+input[type=number],textarea{font:600 18px/1.5 Nunito,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--linha);border-radius:14px;padding:8px 12px}
+.dois{display:grid;gap:24px;margin-top:24px}
+.dois>div{background:var(--card);border:2px solid var(--linha);border-radius:24px;padding:22px}
+.dois p{margin:6px 0 14px}
+#tempo{font-size:clamp(64px,14vw,104px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;margin:18px 0;color:var(--verm)}
+#treino{margin:0 0 16px}
+label{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding:11px 0;border-top:1px solid var(--linha);cursor:pointer}
+label input{width:26px;height:26px;margin:0;accent-color:#2c6e49}
+label small{display:block;font-size:15px;color:var(--soft)}
+label:has(:checked) b{text-decoration:line-through}
+
+#semana{background:var(--verde);color:#fff}#semana>p{color:#fff}
+#marcas{margin:20px 0 28px}
+#marcas div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #ffffff40}
+#marcas span{display:flex;flex:none;gap:4px}
+#marcas button{width:46px;height:46px;min-height:0;padding:0;flex:none;border:3px solid #fff;background:none;display:grid;place-items:center}
+#marcas button[aria-pressed=true]{background:#fff}
+#marcas svg{width:24px;fill:none;stroke:var(--verde);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+#marcas button[aria-pressed=false] svg{display:none}
+#plano{list-style:none;padding:0;margin:16px 0 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px}
+#plano li{padding:14px 16px;border-radius:16px;background:#ffffff24}
+#plano b{display:block}
+#plano li[aria-current]{background:#fce9b8;color:#33211c}
+
+#recado{margin-bottom:clamp(36px,6vw,64px);padding:clamp(16px,4vw,40px);border-radius:28px;background:repeating-linear-gradient(0deg,var(--listra) 0 24px,#0000 24px 48px),repeating-linear-gradient(90deg,var(--listra) 0 24px,#0000 24px 48px),var(--pano)}
+#recado>div{background:var(--card);border-radius:20px;padding:clamp(20px,4vw,36px)}
+#recado p{margin-top:12px;max-width:58ch;font-size:clamp(19px,2.2vw,22px);font-weight:600}
+#album h3{margin:24px 0 10px}
+#album div{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,180px),1fr));gap:10px}
+#album button{padding:0;border:4px solid #fff;border-radius:18px;overflow:clip;aspect-ratio:1;background:#ffffff24}
+#album img{width:100%;height:100%;object-fit:cover}
+dialog{border:0;border-radius:24px;padding:14px;background:var(--card);color:var(--ink);max-width:min(94vw,720px)}
+dialog::backdrop{background:#000b}dialog img{max-height:72vh;margin:0 auto 14px;border-radius:14px}
+#registro{margin:16px 0 40px}
+#registro>div{display:grid;gap:8px;padding:14px 0;border-bottom:1px solid #ffffff40}
+#registro i{display:flex;gap:6px;font-style:normal;font-size:14px;align-items:center}
+#registro i u{width:16px;height:16px;border-radius:50%;border:2px solid #ffffff80}
+#registro u[data-v="1"]{background:#f3b2a6;border-color:#f3b2a6}#registro u[data-v="2"]{background:#f2c14e;border-color:#f2c14e}#registro u[data-v="3"]{background:#fff;border-color:#fff}
+#registro button{background:none;border-color:#ffffff80;color:#fff}#registro button[aria-pressed=true]{background:#fff;border-color:#fff;color:var(--verde)}
+#desafio{background:var(--amar)}#desafio>p{color:var(--ink)}
+#dias{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px;margin:20px 0;max-width:640px}
+#dias button{min-height:46px;padding:0;border-radius:14px}
+#dias .sem{background:#2c6e49;border-color:#2c6e49;color:#fff}#dias .teve{background:#f2c14e;border-color:#f2c14e;color:#33211c}
+#dias button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}#dias button[aria-pressed=true]:not(.sem,.teve){background:var(--card);border-color:var(--linha);color:var(--ink)}#dias :disabled{opacity:.45;cursor:default}
+#desafio h3{margin-top:28px}#desafio .linha{margin-top:12px}#conta{font-size:26px;font-weight:800;margin-top:20px}#recadodia{margin-top:12px}
+.sessao{display:grid;gap:20px;margin-top:20px}.sessao>div{background:var(--card);border:2px solid var(--linha);border-radius:24px;padding:22px}.sessao p{margin:6px 0 14px}
+#bola{width:168px;height:168px;margin:22px auto;border-radius:50%;background:var(--verde);color:#fff;display:grid;place-items:center;font-weight:800;font-size:20px;transform:scale(.8);transition:transform 4s ease-in-out}
+#bola.cheia{transform:scale(1.12)}#bola.solta{transition-duration:6s}
+textarea{width:100%;min-height:150px;resize:vertical;margin-bottom:12px;font-weight:400}
+#antigas p{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 14px}summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+#ideia{font-size:22px;font-weight:800;min-height:2.6em}
+#voce h2.meio{margin-top:clamp(36px,6vw,64px)}
+#voce img{width:100%;height:100%;min-height:260px;max-height:440px;object-fit:cover;border-radius:24px}
+.frase{display:grid;gap:24px;margin-top:24px}
+.frase blockquote{margin:0 0 20px;font-size:clamp(26px,4vw,38px);font-weight:800;line-height:1.2;text-wrap:balance;min-height:2.4em}
+#humor{margin:16px 0}
+#resposta{padding:18px 20px;border-radius:20px;background:var(--pano);max-width:70ch}
+#resposta:empty{display:none}
+a{color:inherit}
+footer{border-top:1px solid var(--linha);font-size:15px;color:var(--soft)}
+footer p{max-width:75ch}footer p+p{margin-top:12px}
+@media(min-width:800px){
+html{scroll-padding-top:56px}body{padding-bottom:0}
+nav{position:sticky;inset:0 0 auto;align-items:center;gap:4px;padding:6px max(16px,calc(50vw - 560px));border:0;border-bottom:1px solid var(--linha)}
+nav b{display:block;flex:1;font-size:19px;font-weight:800}
+nav a{flex:none;min-height:44px;padding:0 14px;font-size:16px}nav svg{display:none}
+#prato{grid-template-columns:1fr 1fr;grid-template-areas:"t d" "l d";gap:20px 44px;padding-block:32px 44px}
+#prato>:nth-child(1){grid-area:t}.disco{grid-area:d}#prato>:nth-child(3){grid-area:l}
+.dois,.lanche,.frase{grid-template-columns:1fr 1fr}
+.faixa{grid-auto-flow:row;grid-template-columns:repeat(4,1fr);margin-inline:0;padding-inline:0;overflow:visible}
+.sessao{grid-template-columns:repeat(3,1fr)}#registro>div{grid-template-columns:110px 1fr auto;align-items:center}}
+.vem{opacity:0;translate:0 28px}
+.vem.veio{opacity:1;translate:none;transition:opacity .7s ease-out,translate .8s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i,0)*90ms)}
+nav a{transition:color .25s}
+#prato>.painel{animation:chega .8s cubic-bezier(.2,.8,.2,1) both}.disco{animation:gira 1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes chega{from{opacity:0;translate:0 24px}}
+@keyframes gira{from{opacity:0;rotate:-16deg;scale:.92}}
+@keyframes foto{from{scale:1.14}to{scale:1}}
+@supports(animation-timeline:view()){.tres img,.faixa img{animation:foto linear both;animation-timeline:view();animation-range:entry 0% cover 55%}}
+@media print{.vem{opacity:1;translate:none}}
+:root[data-tema=gatinha]{--bg:light-dark(#fff5f8,#2a1420);--ink:light-dark(#4a1f30,#fdeaf1);--soft:light-dark(#7d4a5d,#dcb3c2);--pano:light-dark(#ffdbe7,#571f38);--listra:light-dark(#f59cbb80,#8a305680);--card:light-dark(#fff,#3a1b2b);--linha:light-dark(#f7c3d5,#6d3a50);--verde:light-dark(#b3315f,#8a2449);--verm:light-dark(#c2185b,#ff9dbd);--amar:light-dark(#ffe4ee,#4a1c31);--botao:#c2185b;--padrao:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Cg fill='%23e0447c' fill-opacity='.17'%3E%3Cg transform='translate(45 42) rotate(-12)'%3E%3Cpath d='M0 0C-8-13-26-15-26-3S-8 12 0 0C8-13 26-15 26-3S8 12 0 0z'/%3E%3Ccircle r='5'/%3E%3C/g%3E%3Cg transform='translate(150 60)'%3E%3Cpath d='M0 12C-16 1-12-11-5-11 -2-11 0-8 0-6 0-8 2-11 5-11 12-11 16 1 0 12z'/%3E%3C/g%3E%3Cg transform='translate(60 140) rotate(-15)'%3E%3Cellipse cy='6' rx='9' ry='7'/%3E%3Ccircle cx='-10' cy='-4' r='4'/%3E%3Ccircle cx='-4' cy='-10' r='4'/%3E%3Ccircle cx='4' cy='-10' r='4'/%3E%3Ccircle cx='10' cy='-4' r='4'/%3E%3C/g%3E%3Cg transform='translate(150 155) rotate(14)'%3E%3Cpath d='M0 0C-8-13-26-15-26-3S-8 12 0 0C8-13 26-15 26-3S8 12 0 0z'/%3E%3Ccircle r='5'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+:root[data-tema=dragao]{--bg:light-dark(#f1f7fa,#0d1a22);--ink:light-dark(#12303d,#e6f3f7);--soft:light-dark(#44606c,#a9c3cd);--pano:light-dark(#cfe5ec,#17384a);--listra:light-dark(#7fb9c980,#2c627880);--card:light-dark(#fff,#142a35);--linha:light-dark(#bcd5de,#2f5263);--verde:light-dark(#17495c,#123a4a);--verm:light-dark(#0f6b73,#6fd6d0);--amar:light-dark(#dcefe6,#17392f);--botao:#0f6b73;--padrao:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='%23168a91' stroke-opacity='.24' stroke-width='3'%3E%3Cpath d='M20 40q12.5 22 25 0'/%3E%3Cpath d='M45 40q12.5 22 25 0'/%3E%3Cpath d='M32.5 60q12.5 22 25 0'/%3E%3Cpath d='M57.5 60q12.5 22 25 0'/%3E%3C/g%3E%3Cg fill='%23168a91' fill-opacity='.18'%3E%3Cg transform='translate(145 55) rotate(-10)'%3E%3Cpath d='M0 8C-8-2-22-10-36-9-31-4-31 1-31 5-26 1-22 3-20 8-16 4-12 5-10 10-7 6-3 8 0 14 3 8 7 6 10 10 12 5 16 4 20 8 22 3 26 1 31 5 31 1 31-4 36-9 22-10 8-2 0 8z'/%3E%3C/g%3E%3Cg transform='translate(150 150)'%3E%3Cpath d='M0 16C-13 13-11-1-3-8-2-2 1-2 2-16 13-6 13 12 0 16z'/%3E%3C/g%3E%3Ccircle cx='50' cy='150' r='15'/%3E%3C/g%3E%3Cg fill='%23168a91' fill-opacity='.18'%3E%3Ccircle cx='96' cy='108' r='3'/%3E%3Ccircle cx='185' cy='100' r='3'/%3E%3Ccircle cx='88' cy='185' r='3'/%3E%3C/g%3E%3C/svg%3E")}
+:root[data-tema=monstrinha]{--bg:light-dark(#fbf1fb,#170d1c);--ink:light-dark(#2a1433,#f8e6fb);--soft:light-dark(#6a4a74,#cbaed3);--pano:light-dark(#f3c9ec,#47164f);--listra:light-dark(#d673c680,#7c2a8a80);--card:light-dark(#fff,#2a1531);--linha:light-dark(#e0b5df,#5a2f63);--verde:light-dark(#4a1c63,#3b1650);--verm:light-dark(#b3127d,#ff8fd6);--amar:light-dark(#e6dcfa,#35205a);--botao:#b3127d;--padrao:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='%23b04fc4' stroke-opacity='.3' stroke-width='2.5'%3E%3Cpath d='M0 0L52 0M0 0L44 26M0 0L26 44M0 0L0 52M20 0Q17 9 17 10 11 15 10 17 9 17 0 20M38 0Q32 14 32 19 23 25 19 32 14 32 0 38'/%3E%3C/g%3E%3Cg fill='%23c0349b' fill-opacity='.17'%3E%3Cg transform='translate(140 45) rotate(8)'%3E%3Cpath d='M0 8C-8-2-22-10-36-9-31-4-31 1-31 5-26 1-22 3-20 8-16 4-12 5-10 10-7 6-3 8 0 14 3 8 7 6 10 10 12 5 16 4 20 8 22 3 26 1 31 5 31 1 31-4 36-9 22-10 8-2 0 8z'/%3E%3C/g%3E%3Cg transform='translate(60 115)'%3E%3Cpath d='M4-18-10 3-1 3-5 18 10-4 1-4z'/%3E%3C/g%3E%3Cg transform='translate(145 130)'%3E%3Cpath d='M0 12C-16 1-12-11-5-11 -2-11 0-8 0-6 0-8 2-11 5-11 12-11 16 1 0 12z'/%3E%3C/g%3E%3Cg transform='translate(85 175) rotate(-12)'%3E%3Cpath d='M0 0C-8-13-26-15-26-3S-8 12 0 0C8-13 26-15 26-3S8 12 0 0z'/%3E%3Ccircle r='5'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+[data-tema]:not([data-tema=xadrez]) :is(#prato,#receitas,#mexer,#semana,#desafio,#voce,#recado){background-image:var(--padrao);background-size:200px}
+[data-tema]:not([data-tema=xadrez]) :is(#prato,#recado){background-color:var(--pano)}
+#temas{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px max(16px,calc(50vw - 560px));background:var(--card);border-bottom:1px solid var(--linha)}
+#temas::before{content:'Tema';font-weight:800;margin-right:4px}
+#temas button{padding-inline:14px}
+.enfeite{float:right;width:clamp(76px,15vw,140px);margin:-6px 0 8px 12px;animation:flutua 5s ease-in-out infinite}
+#prato .enfeite{width:clamp(70px,9vw,104px)}section>:not(h2,h3,p,.enfeite){clear:both}
+@keyframes flutua{50%{translate:0 -9px;rotate:3deg}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@supports not (color:light-dark(red,red)){
+:root{color-scheme:light;
+--bg:#fff;--ink:#33211c;--soft:#6d5149;
+--pano:#fbe3de;--listra:#ee9c8c80;--card:#fff;
+--linha:#ecd5ce;--verde:#2c6e49;--verm:#a93220;
+--amar:#fce9b8;--botao:#a93220}
+:root[data-tema=gatinha]{--bg:#fff5f8;--ink:#4a1f30;--soft:#7d4a5d;--pano:#ffdbe7;--listra:#f59cbb80;--card:#fff;--linha:#f7c3d5;--verde:#b3315f;--verm:#c2185b;--amar:#ffe4ee;--botao:#c2185b;}
+:root[data-tema=dragao]{--bg:#f1f7fa;--ink:#12303d;--soft:#44606c;--pano:#cfe5ec;--listra:#7fb9c980;--card:#fff;--linha:#bcd5de;--verde:#17495c;--verm:#0f6b73;--amar:#dcefe6;--botao:#0f6b73;}
+:root[data-tema=monstrinha]{--bg:#fbf1fb;--ink:#2a1433;--soft:#6a4a74;--pano:#f3c9ec;--listra:#d673c680;--card:#fff;--linha:#e0b5df;--verde:#4a1c63;--verm:#b3127d;--amar:#e6dcfa;--botao:#b3127d;}
+}
+</style>
+</head>
+<body>
+<nav aria-label="Principal">
+<b>Montou, comeu bem</b>
+<a href="#prato"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/></svg>Prato</a>
+<a href="#receitas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM2 10h20M9 6V3M15 6V3"/></svg>Receitas</a>
+<a href="#mexer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M6 16l4-8h5l3 8M10 8l3 8H6M14 5h2"/></svg>Mexer</a>
+<a href="#semana"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM8 3v5M16 3v5M8 14l3 3 5-5"/></svg>Semana</a>
+<a href="#desafio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h12l-2.5 4L17 12H5"/></svg>Desafio</a>
+<a href="#voce"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/></svg>Você</a>
+</nav>
+
+<main>
+<div id="temas" role="group" aria-label="Tema do site"></div>
+<section id="prato">
+<div class="painel">
+<h1>O que tem na panela hoje?</h1>
+<p>Escolha a carne do dia e veja como completar o prato.</p>
+<div class="linha" id="carnes"></div>
+</div>
+<div class="disco"><img id="foto" alt="" width="1000" height="1000"><span>Metade</span><span>Um quarto</span><span>Um quarto</span></div>
+<div class="painel" aria-live="polite">
+<h2 id="nome"></h2>
+<ul id="lista"></ul>
+<div class="linha"><button id="semfeijao">Hoje não tem feijão</button><button id="semlegumes">Hoje não tem legumes</button></div>
+</div>
+</section>
+
+<section id="receitas">
+<h2>3 pratos para guiar a semana</h2>
+<p>Encaixe em qualquer dia. No resto da semana, vale o que tiver em casa.</p>
+<div class="tres">
+<article><img src="fotos/frango-salada.jpg" alt="Prato azul com frango em pedaços, alface, tomate e abacate" loading="lazy" width="1000" height="691"><div><h3>Frango desfiado</h3><ol><li>Cozinhe o frango com água, sal e louro até desfiar fácil.</li><li>Refogue cebola, alho, tomate e cenoura ralada.</li><li>Junte o frango e deixe pegar gosto.</li></ol><b>Vai com arroz e feijão.</b></div></article>
+<article><img src="fotos/cozido.jpg" alt="Tigela de carne cozida com batata e cenoura" loading="lazy" width="960" height="960"><div><h3>Carne de panela com mandioca</h3><ol><li>Doure a carne em cubos com cebola e alho.</li><li>Cubra com água e cozinhe até ficar macia.</li><li>Junte mandioca e cenoura e cozinhe até amolecer.</li></ol><b>Vai com couve refogada.</b></div></article>
+<article><img src="fotos/omelete.webp" alt="Omelete dourada com folhas de espinafre e abacate" loading="lazy" width="1024" height="683"><div><h3>Omelete de legumes</h3><ol><li>Refogue abobrinha, tomate ou o legume que tiver.</li><li>Bata 2 ovos com sal e cheiro-verde e despeje por cima.</li><li>Tampe em fogo baixo até firmar.</li></ol><b>Vai com arroz e salada. Dá para fazer sozinha.</b></div></article>
+</div>
+<h3 style="margin-top:36px">Ideias para cada refeição</h3>
+<div class="linha" id="refeicoes" style="margin-top:14px"></div>
+<p id="dica"></p>
+<div class="faixa" id="mais" tabindex="0" role="region" aria-label="Ideias de pratos"></div>
+<h3 style="margin-top:36px">Cardápio da semana</h3>
+<p>As medidas são um ponto de partida. Ficou com fome? Repita. Pode trocar os dias e as carnes à vontade.</p>
+<div class="linha" id="diasemana" style="margin-top:14px"></div>
+<div id="cardapio"></div>
+<h3 style="margin-top:36px">Quanto pôr de cada comida</h3>
+<div id="medidas"></div>
+<div class="lanche"><img src="fotos/iogurte.webp" alt="Tigela de iogurte com morango, mirtilo e amêndoas" loading="lazy" width="1024" height="683"><div><h3>Bateu fome entre as refeições?</h3><p>Coma. Fruta com iogurte, pão com ovo ou banana com aveia resolvem bem.</p></div></div>
+</section>
+
+<section id="mexer">
+<h2>Mexer o corpo, sem sofrer</h2>
+<p>Bike 3 vezes e força 2 vezes na semana, num ritmo em que dá para conversar. Sentiu dor ou tontura, pare e descanse.</p>
+<div class="dois">
+<div><h3>Bike</h3><p>Você escolhe o tempo, até 1 hora. Se está começando, 15 a 20 minutos já é ótimo.</p>
+<div class="linha" id="minutos"></div>
+<label class="campo" for="meumin">Ou escolha: <input type="number" id="meumin" min="1" max="60" inputmode="numeric"> minutos</label>
+<div id="tempo" role="timer">15:00</div>
+<div class="linha"><button class="forte" id="iniciar">Começar</button><button id="zerar">Zerar</button></div>
+<p id="fimbike" role="status"></p></div>
+<div><h3>Força em casa</h3><p>Faça a lista e repita mais uma vez.</p>
+<div id="treino"></div>
+<button class="forte" id="feito">Terminei a força</button>
+<p id="fimforca" role="status"></p></div>
+</div>
+</section>
+
+<section id="semana">
+<h2>Marque o que rolou na semana</h2>
+<p>Os círculos recomeçam toda segunda. Não completou? Tudo bem, não precisa compensar.</p>
+<div id="marcas"></div>
+<h2>Como eu me senti hoje</h2>
+<p>É assim que dá para ver a mudança: mais energia, sono melhor, ânimo mais leve.</p>
+<div id="registro"></div>
+<h2>Suas 8 semanas</h2>
+<p id="textoplano"></p>
+<ol id="plano"></ol>
+<button id="comecar"></button>
+<h2 style="margin-top:clamp(36px,6vw,56px)">Meu álbum da semana</h2>
+<p>Toda semana, guarde uma foto de um momento bom e veja quanta coisa você viveu. <span id="ideiafoto"></span></p>
+<div class="linha" style="margin:18px 0 8px"><button id="poefoto">Adicionar foto</button></div>
+<input type="file" id="arquivo" accept="image/*" multiple hidden>
+<p id="avisofoto" role="status"></p>
+<div id="album"></div>
+</section>
+
+<section id="desafio">
+<h2>30 dias sem doce</h2>
+<p>Contam sobremesa, bala, chocolate e refrigerante. Fruta, leite e iogurte natural estão liberados, e as refeições continuam completas.</p>
+<div id="antes"><button class="forte" id="comecadoce" style="margin-top:20px">Começar hoje</button></div>
+<div id="durante">
+<p id="conta"></p>
+<div id="dias"></div>
+<h3 id="qualdia"></h3>
+<div class="linha"><button id="semdoce">Foi sem doce</button><button id="tevedoce">Teve doce</button></div>
+<p id="recadodia" role="status"></p>
+</div>
+<h3>Deu vontade?</h3>
+<p>Banana amassada com canela, morango com iogurte, uva congelada ou maçã quentinha. Comer bem nas refeições também ajuda a segurar.</p>
+<p style="margin-top:16px">Este desafio é para se divertir. Se virar culpa, ansiedade ou vontade de pular refeição, pare: encerrar também é se cuidar.</p>
+<button id="fimdoce" style="margin-top:16px">Encerrar o desafio</button>
+</section>
+
+<section id="voce">
+<div id="recado"><div><h2>Um recado para você</h2>
+<p>Você é forte e super incrivel meu bem! Fiz isso pra te ajudar, já que você tá se sentindo um pouco mal. Vou estar junto com você em tudo! Cuide de você e da sua mente, que eu faço o resto do trabalho daqui, Te amo muito e não desiste viu, vamos nos tornar as nossas melhores versões em 2027 e quero estar com você 100% nisso</p></div></div>
+<h2>Sua sessão de reflexão</h2>
+<p>Uns 10 minutos, no seu tempo. Faça as três partes ou só uma.</p>
+<div class="sessao">
+<div><h3>Respirar</h3><p>Um minuto: puxe o ar em 4 segundos e solte em 6.</p><div id="bola" role="status">Pronta?</div><button class="forte" id="respira">Começar</button></div>
+<div><h3>Escrever</h3><p id="pergunta"></p><label for="texto" style="display:block;border:0;padding:0 0 6px">Só você lê. Fica neste aparelho.</label><textarea id="texto" maxlength="3000"></textarea>
+<button id="outrap">Outra pergunta</button><details id="antigas"><summary>O que já escrevi</summary><div></div></details></div>
+<div><h3>Lazer e hobby</h3><p>Uma coisa só porque é gostosa.</p><p id="ideia" aria-live="polite"></p><div class="linha"><button id="sorteia">Me dá outra ideia</button><button class="forte" id="fiz">Fiz isso</button></div><p id="fimhobby" role="status"></p></div>
+</div>
+<h2 class="meio">Um minuto para você</h2>
+<div class="frase"><img id="fotofrase" alt="" loading="lazy" width="1024" height="768"><div>
+<blockquote id="frase" aria-live="polite"></blockquote>
+<button class="forte" id="outra">Outra frase</button>
+<h3 style="margin-top:36px">Como você está hoje?</h3>
+<div class="linha" id="humor"></div>
+<div id="resposta" role="status"></div></div></div>
+</section>
+</main>
+
+<dialog id="ampliada" aria-label="Foto do álbum"><img alt=""><div class="linha"><button class="forte" id="fechafoto">Fechar</button><button id="apagafoto">Apagar foto</button></div></dialog>
+<footer>
+<p>Aqui não tem balança nem contagem de calorias. Se quiser cuidar do peso, faça isso com nutricionista, que olha para você e não só para um número. Este guia é geral e não substitui consulta.</p>
+<p>O que você marca, escreve e fotografa fica só neste aparelho e não é enviado para ninguém. Desinstalar o app ou limpar os dados dele apaga tudo, então mantenha as fotos também na sua galeria.</p>
+<p>Baseado em: <a href="https://www.fsp.usp.br/lcsoabcpaulista/wp-content/uploads/2021/08/guiadebolso2018.pdf">Guia Alimentar para a População Brasileira</a>, <a href="https://nutritionsource.hsph.harvard.edu/healthy-eating-plate/">prato saudável de Harvard</a>, <a href="https://www.ncbi.nlm.nih.gov/books/NBK566048/">diretrizes de atividade física da OMS</a> e <a href="https://www.who.int/news-room/fact-sheets/detail/healthy-diet">dieta saudável da OMS</a>, que recomenda limitar o açúcar, não zerar para sempre.</p>
+<p>Fotos ilustrativas, de uso livre: rawpixel, WordPress Photos (Fatima), Jakub Kapusnak e Daderot, em domínio público (CC0). Da <a href="https://unsplash.com/license">Unsplash</a>: Anna Pelzer, sixteenmilesout, lingo4208, yukinnnxx, tempestdesigner, keeshasskitchen, nicotitto, nickkimel, orkunorcan, yente95, nataliaraylenegusakova, foodistika, benkolde, aasiyakhan, bmarie97, _uynskypie_, pillepriske, omidopari, moniqa, outsideclick, yasinonus, supardisign, emersonvieira, lifetofood, pkmfaris, giorgiotrovato, sombrerocraft, eddiepipocas, phienix_han, picoftasty, personal_graphic, couleuroriginal, pixelesse, anniespratt, _k8_, luke18, priscilladupreez, bonvivant, allecgomes e flohkeitgen. Desenhos dos temas feitos para este site. Strogonoff: <a href="https://commons.wikimedia.org/w/index.php?curid=43684314">Beef Stroganoff 2</a>, de Naotake Murayama, <a href="https://creativecommons.org/licenses/by/2.0/deed.pt-br">CC BY 2.0</a>, redimensionada e cortada.</p>
+</footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const CARNES=[
+['Frango','frango.webp','Cenoura e abobrinha','Frango cozido, grelhado ou desfiado','Arroz e feijão'],
+['Almôndega','almondega.webp','Salada de folhas','Almôndega no molho de tomate','Arroz ou macarrão, com feijão'],
+['Carne de panela','panela.jpg','Cenoura e couve','Carne de panela','Mandioca ou batata, com feijão'],
+['Strogonoff','strogonoff.jpg','Uma salada caprichada','Strogonoff','Arroz'],
+['Carne com legumes','frigideira.jpg','Brócolis, vagem e pimentão','Carne em cubos, com pouco óleo','Arroz e feijão'],
+['Peixe','peixe.jpg','Brócolis e cenoura','Peixe grelhado ou assado','Arroz ou batata, com feijão'],
+['Ovo','ovos.jpg','Tomate e abacate','Ovos mexidos, cozidos ou fritos','Arroz e feijão, ou pão']];
+// [refeição, dica, pratos]
+const MAIS=[
+['Café da manhã','Sem café e sem achocolatado. Para beber: leite com canela, chá ou leite batido com banana e 1 colher de chá de cacau 100%, que fica doce só pela fruta.',[
+['ovos.jpg','Ovos com tomate e pão','Dois ovos, tomate, abacate e pão. Fica pronto em 10 minutos.'],
+['mingau.jpg','Mingau de aveia com banana','Cozinhe a aveia no leite até engrossar. Cubra com banana e canela, sem precisar de açúcar.'],
+['panqueca.jpg','Panqueca de banana','Amasse 1 banana com 2 ovos e 2 colheres de aveia. Doure dos dois lados em fogo baixo e sirva com fruta.'],
+['vitamina.jpg','Vitamina de banana com aveia','Bata leite, banana madura e aveia. Com um pão com ovo ou queijo, vira um café da manhã completo.']]],
+['Almoço','Arroz e feijão acompanham todos.',[
+['carne-brocolis.jpg','Carne com brócolis','Doure a carne em tiras, tire da panela e refogue brócolis e tomate. Junte tudo por 2 minutos.'],
+['frango-grelhado.jpg','Frango grelhado com legumes','Tempere com limão, alho e sal. Grelhe até ficar branco por dentro, com abobrinha e pimentão ao lado.'],
+['peixe-arroz.jpg','Peixe com arroz e tomate','Grelhe o peixe em cubos com limão. Sirva sobre arroz, tomate e folhas.'],
+['frigideira.jpg','Carne com legumes','Doure a carne em cubos com pouco óleo. Junte vagem, brócolis e pimentão até ficarem macios.']]],
+['Lanche da tarde','Bateu fome, coma. Não precisa esperar o jantar.',[
+['torrada.jpg','Torrada com abacate e ovo','Amasse o abacate com limão e sal, passe no pão tostado e ponha um ovo por cima.'],
+['maca.jpg','Maçã com pasta de amendoim','Corte a maçã em fatias e mergulhe na pasta de amendoim sem açúcar.'],
+['salada-frutas.jpg','Salada de frutas','Morango, manga, banana e uva. Com iogurte natural e aveia, sustenta mais.'],
+['vitamina-kiwi.jpg','Vitamina de kiwi','Bata iogurte natural, kiwi e banana. Acompanha pão com queijo.']]],
+['Jantar','Pode ser também a sobra do almoço, com o prato completo.',[
+['sopa.jpg','Sopa de frango com legumes','Cozinhe frango, batata, cenoura e milho até tudo ficar macio. Finalize com cheiro-verde.'],
+['macarrao.jpg','Macarrão com frango e legumes','Misture o macarrão cozido com frango em tiras, cenoura, milho e uma verdura refogada.'],
+['sanduiche.jpg','Sanduíche de frango','Pão, frango desfiado, queijo, alface e tomate. Toste na frigideira.'],
+['salada.jpg','Salada que é refeição','Folhas, tomate, abacate, batata-doce assada e grão-de-bico, com azeite e limão.']]]];
+// Segunda a domingo: [café da manhã, almoço, lanche, jantar]
+const CARDAPIO=[
+['2 fatias de pão, 2 ovos mexidos, 1 copo de leite e 1 banana','5 colheres de sopa de arroz, 1 concha cheia de feijão, 1 filé de frango, meio prato de cenoura e abobrinha','1 pote de iogurte natural com maçã picada e 2 colheres de sopa de aveia','Omelete de 2 ovos com queijo, 4 colheres de sopa de arroz, 1 concha de feijão e salada de tomate'],
+['Mingau com 1 copo de leite e 4 colheres de sopa de aveia, com banana e canela','5 colheres de sopa de arroz, 1 concha cheia de feijão, 4 almôndegas ao molho, meio prato de brócolis e tomate','1 pão francês com queijo e 1 laranja','1 prato fundo de sopa de frango com batata, cenoura e milho, e 1 pão'],
+['1 xícara de cuscuz de milho, 2 ovos e 1 fatia de mamão','4 colheres de sopa de arroz, 1 concha cheia de feijão, 4 pedaços de carne de panela, 2 de mandioca e couve à vontade','1 copo de vitamina de banana com leite e 1 torrada com pasta de amendoim','2 pegadores de macarrão, 1 filé de frango em tiras, cenoura, milho e uma verdura'],
+['2 fatias de pão com queijo e tomate, 1 copo de leite batido com banana e cacau 100%','5 colheres de sopa de arroz, 1 concha cheia de feijão, 1 concha cheia de strogonoff, meio prato de vagem e cenoura','1 pote de iogurte natural com manga e aveia','1 filé de peixe, 2 batatas médias, brócolis e 1 fio de azeite'],
+['Panqueca de 1 banana, 2 ovos e aveia, com fruta e 1 copo de leite','5 colheres de sopa de arroz, 1 concha cheia de feijão, 1 bife ou carne em cubos, meio prato de brócolis e pimentão','1 maçã com pasta de amendoim e 1 fatia de queijo','Sanduíche de frango desfiado com queijo, alface e tomate, e 1 fruta'],
+['1 tapioca com ovo e queijo, 1 copo de leite e 1 fatia de melancia','5 colheres de sopa de arroz, 1 concha cheia de feijão, 1 coxa e sobrecoxa de frango, meio prato de abóbora e couve','Salada de frutas com iogurte natural e aveia','O que der vontade: pizza com salada também é jantar'],
+['2 fatias de pão, 2 ovos, abacate e 1 copo de leite','Almoço de domingo: o que tiver na mesa, com arroz, feijão, carne e salada','1 pão com queijo e 1 fruta','4 colheres de sopa de arroz, 1 concha de feijão, a carne do almoço e legumes']];
+// [grupo, [comida, medida para uma refeição, o que ela dá, foto]]
+const MEDIDAS=[
+['Arroz, feijão e massas',[['Arroz','4 a 6 colheres de sopa','Energia para o dia e para a bike','comida/arroz.jpg'],['Feijão','1 concha cheia','Ferro, fibra e proteína','comida/feijao.jpg'],['Macarrão','2 pegadores','Energia','comida/macarrao.jpg'],['Batata','2 médias','Energia e potássio','comida/batata.jpg'],['Mandioca','2 pedaços médios','Energia','comida/mandioca.jpg'],['Pão francês','1 unidade','Energia','comida/pao.jpg'],['Milho','1 espiga','Energia e fibra','comida/milho.jpg']]],
+['Carnes e ovos',[['Frango','1 filé do tamanho da mão','Proteína para os músculos','comida/frango.jpg'],['Carne de panela','4 pedaços médios','Proteína, ferro e vitamina B12','panela.jpg'],['Bife','1 do tamanho da mão','Proteína, ferro e vitamina B12','comida/bife.jpg'],['Almôndega','4 médias','Proteína e ferro','almondega.webp'],['Carne moída','4 colheres de sopa cheias','Proteína e ferro','comida/moida.jpg'],['Peixe','1 filé do tamanho da mão','Proteína','comida/peixe.jpg'],['Ovo','2 unidades','Proteína e vitaminas','comida/ovo.jpg']]],
+['Legumes e verduras',[['Alface e tomate','À vontade','Água, fibra e vitaminas','comida/alface.jpg'],['Cenoura','4 colheres de sopa','Vitamina A','comida/cenoura.jpg'],['Brócolis','5 ramos','Vitamina C e fibra','comida/brocolis.jpg'],['Couve','4 colheres de sopa','Vitamina K e fibra','comida/couve.jpg'],['Abóbora','3 pedaços','Vitamina A','comida/abobora.jpg'],['Abobrinha e chuchu','4 colheres de sopa','Água e fibra','comida/abobrinha.jpg'],['Beterraba','3 colheres de sopa','Folato e fibra','comida/beterraba.jpg']]],
+['Frutas',[['Banana','1 unidade','Energia rápida e potássio','comida/banana.jpg'],['Maçã','1 unidade','Fibra','comida/maca.jpg'],['Laranja','1 unidade','Vitamina C','comida/laranja.jpg'],['Mamão','1 fatia','Fibra e vitamina C','comida/mamao.jpg'],['Manga','Meia unidade','Vitaminas A e C','comida/manga.jpg'],['Melancia','2 fatias','Água, boa para dia quente','comida/melancia.jpg'],['Abacaxi','2 rodelas','Vitamina C','comida/abacaxi.jpg'],['Abacate','Meio pequeno','Gordura boa, que sustenta','comida/abacate.jpg']]]];
+const ALBUM=['um prato que ficou bonito','você na bike','algo que te fez rir','um lugar gostoso','um hobby','quem você ama','seu cantinho favorito'];
+const SENTI=[['energia','Energia'],['sono','Sono'],['animo','Ânimo']];
+const PERGUNTAS=['O que me fez bem hoje, mesmo que pequeno?','O que eu diria para uma amiga que estivesse se sentindo como eu?','Do que eu gosto em mim que não aparece em foto?','O que está pesando, e com quem posso dividir?','Quando foi a última vez que ri de verdade?','O que quero viver em 2027 que não tem nada a ver com o corpo?'];
+const LAZER=['Ouvir um álbum inteiro, deitada','Desenhar ou pintar sem cobrança','Cozinhar algo junto com quem você ama','Caminhar olhando o céu','Ler 10 páginas de um livro','Ver um episódio sem mexer no celular','Dançar duas músicas no quarto','Ligar para uma amiga','Jogar alguma coisa','Tomar um banho demorado'];
+const TREINO=[['10 agachamentos','Desça como quem vai sentar numa cadeira.'],['10 pontes de glúteo','Deitada, pés no chão, suba o quadril devagar.'],['10 flexões na parede','Mãos na parede, corpo reto, dobre os braços.'],['Prancha de 20 segundos','Pode apoiar os joelhos.']];
+const MARCAS=[['prato','Pratos caprichados',3],['bike','Bike',3],['forca','Força',2],['bem','Algo só porque me faz bem',2]];
+const PLANO=['Montar o prato 3 vezes','Pedalar 15 minutos, 3 vezes','Fazer todas as refeições, com lanche se der fome','Fazer a lista de força 2 vezes','Provar um legume diferente','Subir a bike para 20 minutos','Dormir um pouco mais cedo','Olhar para trás e anotar o que ficou mais fácil'];
+const FRASES=[
+['Seu corpo te leva para tudo o que você ama.','bike.webp','Pessoa com bicicleta olhando montanhas'],
+['Você não precisa merecer o almoço.','feira.jpg','Tomates, cenouras e folhas frescas'],
+['Cinco minutos de bike já contam.','bike.webp','Pessoa com bicicleta olhando montanhas'],
+['Um dia diferente do plano ainda é um dia bom.','iogurte.webp','Tigela de iogurte com frutas'],
+['Descansar também faz parte.','diario.jpg','Caderno, livro e café sobre a cama com manta'],
+['Você já é bonita hoje, no meio do caminho.','feira.jpg','Tomates, cenouras e folhas frescas']];
+const HUMOR=[
+['Bem','Que bom! Aproveite para fazer algo de que você gosta e marque em "Algo só porque me faz bem".'],
+['Mais ou menos','Vá no ritmo que der. Uma refeição gostosa e cinco minutos de música já são um cuidado.'],
+['Difícil','Hoje o básico basta: comer alguma coisa, beber água e falar com alguém de confiança. Se comer está trazendo culpa, ou dá vontade de pular refeição ou compensar, conte para alguém e procure um psicólogo ou médico. O CVV conversa com você de graça, 24 horas, pelo telefone 188 ou em <a href="https://cvv.org.br">cvv.org.br</a>.']];
+
+const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+const segunda=d=>iso(new Date(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+6)%7));
+const entre=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/6048e5);
+console.assert(segunda(new Date(2027,0,3))==='2026-12-28'&&segunda(new Date(2026,11,28))==='2026-12-28','segunda-feira errada');
+console.assert(entre('2026-12-28','2027-02-15')===7,'contagem de semanas errada');
+
+let S={tema:'gatinha',carne:0,min:20,semanas:{},senti:{},diario:{}};
+try{const v=JSON.parse(localStorage.getItem('montou-v1'));if(v&&v.semanas)S={...S,...v}}catch{}
+const salva=()=>{try{localStorage.setItem('montou-v1',JSON.stringify(S))}catch{}};
+const botoes=(el,nomes,f)=>{el.innerHTML=nomes.map(n=>`<button aria-pressed="false">${n}</button>`).join('');[...el.children].forEach((b,i)=>b.onclick=()=>f(i))};
+const aceso=(el,i)=>[...el.children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+
+// Temas: personagens desenhados para este site, dois por tema
+const svg=x=>`<svg class="enfeite" viewBox="0 0 120 120" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">${x}</svg>`;
+const LACO='<path d="M0 0C-8-13-26-15-26-3S-8 12 0 0C8-13 26-15 26-3S8 12 0 0z"/><circle r="5" fill="#fff"/>';
+const TEMAS=[
+['gatinha','Gatinha',[
+'<path d="M24 52L22 16 48 32M96 52L98 16 72 32" fill="#f0a868" stroke="#8a4a2a" stroke-width="3"/><ellipse cx="60" cy="58" rx="42" ry="34" fill="#f7bd85" stroke="#8a4a2a" stroke-width="3"/><path d="M60 26v12M49 28l3 9M71 28l-3 9" stroke="#d98545" stroke-width="4"/><path d="M34 56q7 8 14 0M72 56q7 8 14 0M53 71q3.500 5 7 0 3.500 5 7 0" fill="none" stroke="#5b2f1c" stroke-width="3"/><path d="M56 65h8l-4 5z" fill="#e0447c"/><g fill="#ff9dbd"><circle cx="32" cy="68" r="5"/><circle cx="88" cy="68" r="5"/></g><g fill="#e0447c" transform="translate(60 98) scale(1.200)">'+LACO+'</g>',
+'<g fill="#f27aa3" stroke="#c2185b" stroke-width="2" transform="translate(60 46) scale(1.900)">'+LACO+'</g><path d="M56 56L38 104l12-5 5 11 9-46M64 56l18 48-12-5-5 11-6-40" fill="#f27aa3" stroke="#c2185b" stroke-width="3"/>']],
+['dragao','Dragões',[
+'<path d="M38 62C20 34 8 40 6 60c10-4 14 0 16 8 6-4 10-2 14 6zM82 62c18-28 30-22 32-2-10-4-14 0-16 8-6-4-10-2-14 6z" fill="#f2a24e" stroke="#0c4a50" stroke-width="3"/><path d="M84 96q22 4 26-14l6 2q-4 26-32 22z" fill="#35a89c" stroke="#0c4a50" stroke-width="3"/><path d="M42 24L36 6l16 12M78 24l6-18-16 12" fill="#f7dfae" stroke="#0c4a50" stroke-width="3"/><ellipse cx="60" cy="84" rx="27" ry="28" fill="#35a89c" stroke="#0c4a50" stroke-width="3"/><ellipse cx="60" cy="90" rx="15" ry="19" fill="#f7dfae"/><path d="M49 82h22M47 91h26M49 100h22" stroke="#d9b878" stroke-width="2.500"/><rect x="32" y="18" width="56" height="44" rx="21" fill="#35a89c" stroke="#0c4a50" stroke-width="3"/><g fill="#12303d"><circle cx="48" cy="37" r="5"/><circle cx="72" cy="37" r="5"/><circle cx="55" cy="47" r="1.500"/><circle cx="65" cy="47" r="1.500"/></g><g fill="#fff"><circle cx="50" cy="35" r="1.700"/><circle cx="74" cy="35" r="1.700"/></g><path d="M50 52q10 7 20 0" fill="none" stroke="#12303d" stroke-width="3"/>',
+'<path d="M60 8C30 8 18 34 22 62s20 48 38 50c18-2 34-22 38-50S90 8 60 8z" fill="#f7dfae" stroke="#0c4a50" stroke-width="3"/><g fill="#35a89c"><circle cx="46" cy="34" r="7"/><circle cx="74" cy="48" r="9"/><circle cx="42" cy="66" r="8"/><circle cx="70" cy="86" r="7"/></g><path d="M22 60l14-8 10 12 14-12 12 12 12-12 14 8" fill="none" stroke="#0c4a50" stroke-width="3"/>']],
+['monstrinha','Monstrinhas',[
+'<path d="M40 56C26 34 10 34 4 44c8 2 9 8 8 14 6-3 10 0 11 7 6-4 11-2 15 5zM80 56c14-22 30-22 36-12-8 2-9 8-8 14-6-3-10 0-11 7-6-4-11-2-15 5z" fill="#4a1c63"/><path d="M40 40L36 14l18 16M80 40l4-26-18 16" fill="#6d2c8c"/><circle cx="60" cy="60" r="30" fill="#6d2c8c"/><g fill="#fff"><circle cx="49" cy="55" r="9"/><circle cx="71" cy="55" r="9"/><path d="M51 73h6l-3 8zM63 73h6l-3 8z"/></g><g fill="#2a1433"><circle cx="51" cy="56" r="4.500"/><circle cx="69" cy="56" r="4.500"/></g><path d="M46 73q14 8 28 0" fill="none" stroke="#2a1433" stroke-width="2.500"/><g fill="#ff8fd6"><circle cx="38" cy="68" r="4"/><circle cx="82" cy="68" r="4"/></g><path d="M48 88l-3 12M72 88l3 12" stroke="#4a1c63" stroke-width="5"/>',
+'<path d="M60 104C6 68 16 20 42 20c10 0 18 8 18 16 0-8 8-16 18-16 26 0 36 48-18 84z" fill="#e2389f" stroke="#2a1433" stroke-width="3"/><path d="M36 44l24 18M36 56l10-14M46 64l10-14M62 82l18-18M64 68l12 12" stroke="#2a1433" stroke-width="3"/><path d="M84 10L66 40h12l-6 24 22-32H82z" fill="#ffe14d" stroke="#2a1433" stroke-width="3"/>']],
+['xadrez','Xadrez',[]]];
+const tema=()=>{const i=Math.max(0,TEMAS.findIndex(t=>t[0]===S.tema)),[id,,d]=TEMAS[i];document.documentElement.dataset.tema=id;aceso($('temas'),i);
+document.querySelectorAll('.enfeite').forEach(e=>e.remove());
+if(d.length)document.querySelectorAll('section').forEach((s,j)=>(j%5?s:s.querySelector('div')).insertAdjacentHTML('afterbegin',svg(d[j%2])));
+document.querySelector('meta[name=theme-color]').content={gatinha:'#ffdbe7',dragao:'#cfe5ec',monstrinha:'#f3c9ec',xadrez:'#f3b2a6'}[id]};
+botoes($('temas'),TEMAS.map(t=>t[1]),i=>{S.tema=TEMAS[i][0];salva();tema()});tema();
+
+const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+// Prato
+let semF=false,semL=false;
+const prato=()=>{const [n,f,leg,prot,grao]=CARNES[S.carne]||CARNES[0];
+aceso($('carnes'),S.carne);$('foto').src='fotos/'+f;$('foto').alt='Foto de '+n.toLowerCase();$('nome').textContent=n;
+const g=semF?grao.replace(/(,? com| e) feijão/,'')+', com lentilha, ervilha ou grão-de-bico. Não tem? Um ovo a mais.':grao;
+const l=semL?'Tomate, pepino, cenoura ralada ou legumes congelados. Não tem nada? Coma assim mesmo, tudo bem.':leg;
+$('lista').innerHTML=[['Metade',l],['Um quarto',prot],['Um quarto',g]].map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join('');
+$('semfeijao').setAttribute('aria-pressed',semF);$('semlegumes').setAttribute('aria-pressed',semL)};
+botoes($('carnes'),CARNES.map(c=>c[0]),i=>{S.carne=i;salva();prato()});
+$('semfeijao').onclick=()=>{semF=!semF;prato()};$('semlegumes').onclick=()=>{semL=!semL;prato()};
+prato();
+
+const refeicao=i=>{const [n,dica,l]=MAIS[i];aceso($('refeicoes'),i);$('dica').textContent=dica;$('mais').scrollLeft=0;
+$('mais').innerHTML=l.map(([f,t,d])=>`<article><img src="fotos/${f}" alt="Foto de ${t.toLowerCase()}" loading="lazy" width="1000" height="667"><div><h3>${t}</h3><p>${d}</p></div></article>`).join('')};
+botoes($('refeicoes'),MAIS.map(m=>m[0]),i=>{refeicao(i);if(!calmo)$('mais').animate([{opacity:0,translate:'0 16px'},{opacity:1,translate:'0 0'}],{duration:400,easing:'ease-out'})});
+const hora=new Date().getHours();refeicao(hora<10?0:hora<15?1:hora<18?2:3);
+
+const item=(a,b)=>`<div class="item"><b>${a}</b><span>${b}</span></div>`;
+const cardapio=i=>{aceso($('diasemana'),i);$('cardapio').innerHTML=MAIS.map((m,j)=>item(m[0],CARDAPIO[i][j])).join('')};
+botoes($('diasemana'),['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'],cardapio);cardapio((new Date().getDay()+6)%7);
+$('medidas').innerHTML=MEDIDAS.map(([g,l])=>`<details><summary>${g}</summary>${l.map(([a,b,c,f])=>`<div class="item"><img src="fotos/${f}" alt="" loading="lazy" width="76" height="76"><div><b>${a}</b><span>${b}</span><small>${c}</small></div></div>`).join('')}</details>`).join('');
+
+// Semana
+const semana=()=>S.semanas[segunda(new Date())]||{};
+const marca=(k,n)=>{const s=segunda(new Date());S.semanas[s]={...S.semanas[s],[k]:n};salva();desenha()};
+const soma=k=>{const m=MARCAS.find(x=>x[0]===k);marca(k,Math.min(m[2],(semana()[k]||0)+1))};
+$('marcas').innerHTML=MARCAS.map(([k,n,t])=>`<div>${n}<span>${Array.from({length:t},(_,i)=>`<button data-k="${k}" data-i="${i+1}" aria-label="${n}, ${i+1} de ${t}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5 9-11"/></svg></button>`).join('')}</span></div>`).join('');
+$('marcas').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,k=b.dataset.k;marca(k,(semana()[k]||0)===i?i-1:i)};
+const desenha=()=>{const w=semana();
+document.querySelectorAll('#marcas button').forEach(b=>b.setAttribute('aria-pressed',(w[b.dataset.k]||0)>=+b.dataset.i));
+const n=S.inicio?entre(S.inicio,segunda(new Date())):-1,fim=n>7;
+$('plano').innerHTML=PLANO.map((p,i)=>`<li${i===n?' aria-current="step"':''}><b>Semana ${i+1}${i===n?' (agora)':''}</b>${p}</li>`).join('');
+$('textoplano').textContent=fim?'Você passou pelas 8 semanas. Fique com o que te fez bem e recomece se quiser.':'Um passo pequeno por semana, durante 2 meses. O que passar em branco pode ficar para depois.';
+$('comecar').hidden=n>=0&&!fim;$('comecar').textContent=fim?'Fazer mais 8 semanas':'Começar nesta semana'};
+$('comecar').onclick=()=>{S.inicio=segunda(new Date());salva();desenha()};
+desenha();
+
+// Como me senti
+const hoje=()=>iso(new Date());
+const senti=()=>{const h=S.senti[hoje()]||{},d=new Date();
+const dias=Array.from({length:7},(_,i)=>iso(new Date(d.getFullYear(),d.getMonth(),d.getDate()-6+i)));
+$('registro').innerHTML=SENTI.map(([k,n])=>`<div><b>${n}</b><span class="linha">${['Baixo','Médio','Bom'].map((t,i)=>`<button data-k="${k}" data-v="${i+1}" aria-label="${n}: ${t}" aria-pressed="${h[k]===i+1}">${t}</button>`).join('')}</span><i>7 dias ${dias.map(x=>`<u data-v="${+(S.senti[x]?.[k])||0}"></u>`).join('')}</i></div>`).join('')};
+$('registro').onclick=e=>{const b=e.target.closest('button');if(!b)return;const {k,v}=b.dataset,h=S.senti[hoje()]||{};S.senti[hoje()]={...h,[k]:h[k]===+v?0:+v};salva();senti();$('registro').querySelector(`[data-k=${k}][data-v="${v}"]`).focus()};
+senti();
+
+// Álbum: fotos reduzidas no IndexedDB, porque não cabem no localStorage
+$('ideiafoto').textContent='Ideia desta semana: '+ALBUM[Math.floor(Date.now()/6048e5)%ALBUM.length]+'.';
+const banco=()=>new Promise((ok,nao)=>{const p=indexedDB.open('montou-fotos',1);p.onupgradeneeded=()=>p.result.createObjectStore('fotos',{keyPath:'id',autoIncrement:true});p.onsuccess=()=>ok(p.result);p.onerror=()=>nao(p.error)});
+const fotos=async(modo,f)=>{const b=await banco();try{return await new Promise((ok,nao)=>{const t=b.transaction('fotos',modo),q=f(t.objectStore('fotos'));t.oncomplete=()=>ok(q.result);t.onabort=()=>nao(t.error)})}finally{b.close()}};
+const reduz=async a=>{const u=URL.createObjectURL(a);try{const i=new Image();i.src=u;await i.decode();
+const e=Math.min(1,1200/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*e);c.height=Math.round(i.naturalHeight*e);c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+return await new Promise((ok,nao)=>c.toBlob(b=>b?ok(b):nao(Error('imagem')),'image/jpeg',.82))}finally{URL.revokeObjectURL(u)}};
+let aberta,urls=[];
+const album=async()=>{const l=(await fotos('readonly',s=>s.getAll())).reverse(),semanas=[...new Set(l.map(f=>f.semana))].sort().reverse();
+urls.forEach(URL.revokeObjectURL);urls=[];
+$('album').replaceChildren(...semanas.flatMap(k=>{const t=new Date(k+'T12:00').toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'});
+const h=document.createElement('h3'),d=document.createElement('div');h.textContent='Semana de '+t;
+l.filter(f=>f.semana===k).forEach((f,i)=>{const b=document.createElement('button'),m=new Image(),u=URL.createObjectURL(f.foto);urls.push(u);m.src=u;m.alt='';b.setAttribute('aria-label',`Ampliar foto ${i+1} da semana de ${t}`);
+b.onclick=()=>{aberta=f.id;certo=0;$('apagafoto').textContent='Apagar foto';$('ampliada').firstChild.src=u;$('ampliada').showModal()};b.append(m);d.append(b)});return[h,d]}))};
+$('poefoto').onclick=()=>$('arquivo').click();
+$('arquivo').onchange=async e=>{const l=[...e.target.files];e.target.value='';let ok=0;$('avisofoto').textContent='Guardando...';navigator.storage?.persist?.();
+for(const a of l)try{const foto=await reduz(a);await fotos('readwrite',s=>s.add({semana:segunda(new Date()),foto}));ok++}catch{}
+$('avisofoto').textContent=ok<l.length?'Não consegui guardar '+(l.length-ok===1?'uma foto':l.length-ok+' fotos')+'. Tente outra imagem, em JPG ou PNG.':ok===1?'Foto guardada!':ok+' fotos guardadas!';
+album().catch(()=>{})};
+let certo;$('fechafoto').onclick=()=>$('ampliada').close();
+$('apagafoto').onclick=async()=>{if(!certo){certo=1;$('apagafoto').textContent='Toque de novo para apagar';return}
+try{await fotos('readwrite',s=>s.delete(aberta));$('avisofoto').textContent='Foto apagada.'}catch{$('avisofoto').textContent='Não consegui apagar. Tente de novo.'}$('ampliada').close();album().catch(()=>{})};
+album().catch(()=>{$('avisofoto').textContent='Não consegui abrir o álbum. Feche o app e abra de novo.'});
+
+// Desafio: conta o total de dias, sem zerar quando tem doce
+let dia;
+const passo=(a,n)=>{const d=new Date(a+'T12:00');d.setDate(d.getDate()+n);return iso(d)};
+const doce=()=>{const D=S.doce;$('antes').hidden=!!D;$('durante').hidden=$('fimdoce').hidden=!D;if(!D)return;
+const n=Math.round((new Date(hoje()+'T12:00')-new Date(D.inicio+'T12:00'))/864e5);dia=Math.min(dia??n,29,n);
+const t=Object.values(D.dias).filter(v=>v==='sem').length;
+$('conta').textContent=(t===1?'1 dia sem doce':t+' dias sem doce')+(n>29?'. Você chegou ao fim dos 30!':'');
+$('dias').innerHTML=Array.from({length:30},(_,i)=>{const v=D.dias[passo(D.inicio,i)]||'';return `<button class="${v}" data-i="${i}" ${i>n?'disabled':''} aria-pressed="${i===dia}" aria-label="Dia ${i+1}${v==='sem'?', sem doce':v==='teve'?', teve doce':''}">${i+1}</button>`}).join('');
+const v=D.dias[passo(D.inicio,dia)];$('qualdia').textContent='Dia '+(dia+1)+(dia===n?', hoje':'');
+$('semdoce').setAttribute('aria-pressed',v==='sem');$('tevedoce').setAttribute('aria-pressed',v==='teve');
+$('recadodia').textContent=v==='sem'?'Boa! Mais um dia para a conta.':v==='teve'?'Tudo bem, acontece. Nada do que você marcou se perde.':''};
+const marcadoce=v=>{const k=passo(S.doce.inicio,dia);S.doce.dias[k]=S.doce.dias[k]===v?'':v;salva();doce()};
+$('comecadoce').onclick=()=>{S.doce={inicio:hoje(),dias:{}};dia=0;salva();doce()};
+$('dias').onclick=e=>{const b=e.target.closest('button');if(b){dia=+b.dataset.i;doce();$('dias').children[dia].focus()}};
+$('semdoce').onclick=()=>marcadoce('sem');$('tevedoce').onclick=()=>marcadoce('teve');
+let certeza;$('fimdoce').onclick=()=>{if(!certeza){certeza=setTimeout(()=>{certeza=0;$('fimdoce').textContent='Encerrar o desafio'},5000);$('fimdoce').textContent='Toque de novo para encerrar e apagar os dias';return}
+clearTimeout(certeza);certeza=0;$('fimdoce').textContent='Encerrar o desafio';delete S.doce;salva();doce()};
+doce();
+
+// Bike: guarda a hora do fim, então continua certo com a tela apagada
+const MIN=[20,30,40,60];let tique;
+const relogio=()=>{const r=S.fim?Math.max(0,Math.ceil((S.fim-Date.now())/1000)):S.resta??S.min*60;
+$('tempo').textContent=String(Math.floor(r/60)).padStart(2,'0')+':'+String(r%60).padStart(2,'0');
+if(S.fim&&!r){clearInterval(tique);delete S.fim;delete S.resta;salva();soma('bike');$('fimbike').textContent='Boa! Já marquei uma bike na sua semana.'}
+$('iniciar').textContent=S.fim?'Pausar':S.resta?'Continuar':'Começar';aceso($('minutos'),MIN.indexOf(S.min));if(document.activeElement!==$('meumin'))$('meumin').value=S.min};
+const roda=()=>{clearInterval(tique);if(S.fim)tique=setInterval(relogio,500);relogio()};
+const zera=()=>{delete S.fim;delete S.resta;$('fimbike').textContent='';salva();roda()};
+botoes($('minutos'),MIN.map(m=>m===60?'1 hora':m+' min'),i=>{S.min=MIN[i];zera()});
+$('iniciar').onclick=()=>{$('fimbike').textContent='';if(S.fim){S.resta=Math.max(1,Math.ceil((S.fim-Date.now())/1000));delete S.fim}else{S.fim=Date.now()+(S.resta??S.min*60)*1000;delete S.resta}salva();roda()};
+$('meumin').onchange=e=>{S.min=Math.min(60,Math.max(1,Math.round(+e.target.value)||20));e.target.value=S.min;zera()};
+$('zerar').onclick=zera;roda();
+
+// Força
+$('treino').innerHTML=TREINO.map(([a,b],i)=>`<label><input type="checkbox" id="ex${i}"><span><b>${a}</b><small>${b}</small></span></label>`).join('');
+$('feito').onclick=()=>{soma('forca');document.querySelectorAll('#treino input').forEach(i=>i.checked=false);$('fimforca').textContent='Marquei uma força na sua semana. Beba uma água!'};
+
+// Você
+let fr=new Date().getDate()%FRASES.length;
+const frase=()=>{const [t,f,a]=FRASES[fr];$('frase').textContent=t;$('fotofrase').src='fotos/'+f;$('fotofrase').alt=a};
+$('outra').onclick=()=>{fr=(fr+1)%FRASES.length;frase()};frase();
+botoes($('humor'),HUMOR.map(h=>h[0]),i=>{aceso($('humor'),i);$('resposta').innerHTML=HUMOR[i][1]});
+
+// Sessão de reflexão
+let ar;
+const respira=()=>{const b=$('bola');if(ar){clearTimeout(ar);ar=0;b.className='';b.textContent='Pronta?';$('respira').textContent='Começar';return}
+$('respira').textContent='Parar';let v=0;
+const puxa=()=>{if(v++===6){ar=0;b.className='';b.textContent='Muito bem';$('respira').textContent='De novo';return}b.className='cheia';b.textContent='Puxe';ar=setTimeout(()=>{b.className='solta';b.textContent='Solte';ar=setTimeout(puxa,6000)},4000)};puxa()};
+$('respira').onclick=respira;
+let pq=new Date().getDate()%PERGUNTAS.length,folha;
+const escreve=()=>{folha=hoje();const h=S.diario[folha];if(h)pq=Math.max(0,PERGUNTAS.indexOf(h.p));$('pergunta').textContent=PERGUNTAS[pq];$('texto').value=h?.t||'';antigas()};
+const antigas=()=>{const l=Object.keys(S.diario).filter(k=>k!==hoje()&&S.diario[k].t).sort().reverse();$('antigas').hidden=!l.length;
+const c=$('antigas').lastElementChild;c.replaceChildren(...l.flatMap(k=>{const b=document.createElement('b'),p=document.createElement('p');b.textContent=new Date(k+'T12:00').toLocaleDateString('pt-BR',{day:'numeric',month:'long'})+': '+S.diario[k].p;p.textContent=S.diario[k].t;return[b,p]}))};
+$('texto').oninput=e=>{S.diario[folha]={p:PERGUNTAS[pq],t:e.target.value};salva()};
+$('outrap').onclick=()=>{pq=(pq+1)%PERGUNTAS.length;$('pergunta').textContent=PERGUNTAS[pq];if(S.diario[folha]){S.diario[folha].p=PERGUNTAS[pq];salva()}};
+escreve();
+let lz=new Date().getDate()%LAZER.length;const lazer=()=>$('ideia').textContent=LAZER[lz];
+$('sorteia').onclick=()=>{lz=(lz+1)%LAZER.length;$('fimhobby').textContent='';lazer()};lazer();
+$('fiz').onclick=()=>{soma('bem');$('fimhobby').textContent='Que delícia! Marquei na sua semana.'};
+
+// Movimento: cada bloco entra uma vez, quando aparece na tela
+if(!calmo){
+const chega=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('veio');chega.unobserve(e.target)}}),{rootMargin:'0px 0px -7%'});
+document.querySelectorAll('section:not(#prato)>:is(h2,h3,p,div,ul):not(.tres,.faixa,.dois,.sessao),:is(.tres,.faixa,.dois,.sessao)>*').forEach(b=>{
+if(b.matches(':is(.tres,.faixa,.dois,.sessao)>*'))b.style.setProperty('--i',[...b.parentNode.children].indexOf(b)%3);b.classList.add('vem');chega.observe(b)});
+for(const f of ['foto','fotofrase'])$(f).onload=()=>$(f).animate([{opacity:.3,scale:.96},{opacity:1,scale:1}],{duration:450,easing:'ease-out'})}
+
+// Menu
+const elos=[...document.querySelectorAll('nav a')];
+const vigia=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)elos.forEach(a=>a.hash==='#'+e.target.id?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))}),{rootMargin:'-45% 0px -54%'});
+document.querySelectorAll('section').forEach(s=>vigia.observe(s));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){desenha();relogio();senti();doce();if(folha!==hoje())escreve()}});
+}
+</script>
+</body>
+</html>
