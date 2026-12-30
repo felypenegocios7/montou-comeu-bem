@@ -67,7 +67,7 @@ public class MainActivity extends Activity {
     }
 
     private WebResourceResponse arquivo(String caminho) {
-        String tipo = caminho.endsWith(".html") ? "text/html" : caminho.endsWith(".jpg") ? "image/jpeg"
+        String tipo = caminho.endsWith(".html") ? "text/html" : caminho.endsWith(".js") ? "text/javascript" : caminho.endsWith(".jpg") ? "image/jpeg"
                 : caminho.endsWith(".webp") ? "image/webp" : caminho.endsWith(".png") ? "image/png"
                 : caminho.endsWith(".woff2") ? "font/woff2" : "text/plain";
         try {

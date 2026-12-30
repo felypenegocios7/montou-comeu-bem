@@ -15,12 +15,15 @@ let n=0;const p={};ws.onmessage=e=>{const m=JSON.parse(e.data);p[m.id]?.(m)};c=(
 js=async x=>{const r=(await c('Runtime.evaluate',{expression:x,awaitPromise:true,returnByValue:true,userGesture:true})).result;if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value}};
 await liga();
 console.log('webview',await js('navigator.userAgent.match(/Chrome\\/[\\d.]+/)[0]'),'light-dark',await js(`CSS.supports('color','light-dark(red,red)')`));
-assert.equal(await js('document.title'),'Montou, comeu bem');
+assert.equal(await js('document.title'),'Cabeçuda Life');
 assert.equal(await js(`document.fonts.load('800 16px Nunito').then(f=>f.length&&f[0].status)`),'loaded','fonte');
 assert.deepEqual(await js(`(async()=>{const l=[...document.images].filter(i=>i.src);l.forEach(i=>i.loading='eager');await Promise.all(l.map(i=>i.decode().catch(()=>{})));return [l.length>30,l.filter(i=>!i.naturalWidth).map(i=>i.src)]})()`),[true,[]],'fotos');
 assert.equal(await js(`!!document.querySelector('#poefundo,#fundo')`),false,'sobrou o fundo de imagem');
 assert.notEqual(await js('getComputedStyle(document.body).backgroundColor'),'rgba(0, 0, 0, 0)','cores do tema');
 assert(await js('document.documentElement.scrollWidth<=innerWidth'),'rolagem lateral');
+await js(`document.querySelector('#capa .forte').click()`);await z(2500);assert(await js(`document.querySelector('#palco').className==='pronto'&&!document.querySelector('#palco').hidden&&document.querySelectorAll('#palco span').length===4`),'prato em 3D');await js(`document.querySelector('#palco').scrollIntoView({behavior:'instant'})`);await z(2000);tela('prato');
+assert.deepEqual(await js(`[...document.querySelectorAll('#refeicoes button')].map(b=>(b.click(),document.querySelectorAll('#mais article').length))`),[10,10,10,10],'ideias');
+await js(`document.querySelector('#mls button:last-child').click()`);await z(900);tela('agua');assert.equal(await js(`document.querySelector('#totalagua').textContent`),'500 ml','água');
 for(const t of ['Monstrinhas','Dragões']){await js(`[...document.querySelectorAll('#temas button')].find(b=>b.textContent==='${t}').click()`);await z(600);tela(t==='Dragões'?'dragoes':'monstrinhas')}
 await js(`document.querySelector('#marcas button').click()`);
 await js(`document.querySelector('#medidas details').open=true;document.querySelector('#medidas').scrollIntoView({behavior:'instant'})`);await z(1200);tela('medidas');
@@ -35,7 +38,7 @@ console.log('álbum',await album());assert.equal(await album(),'Foto guardada! |
 await js(`document.querySelector('#album').scrollIntoView({behavior:'instant'})`);await z(1000);tela('album');
 // Fecha de verdade e abre de novo: nada pode sumir
 await z(3000);sh('am force-stop '+ID);await abre();await liga();await z(1000);
-assert.deepEqual(await js(`[document.documentElement.dataset.tema,document.querySelectorAll('#marcas [aria-pressed=true]').length,document.querySelectorAll('#album img').length]`),['dragao',1,1],'dados guardados');
+assert.deepEqual(await js(`[document.documentElement.dataset.tema,document.querySelectorAll('#marcas [aria-pressed=true]').length,document.querySelectorAll('#album img').length,document.querySelector('#totalagua').textContent]`),['dragao',1,1,'500 ml'],'dados guardados');
 await js(`document.querySelector('nav a[href="#voce"]').click()`);await z(1500);tela('voce');sh('input keyevent BACK');await z(1000);assert(topo().includes(ID),'voltar fechou o app');
 await js(`document.querySelector('footer a[href^=https]').click()`);await z(4000);console.log('link',topo().trim());assert(!topo().includes(ID),'o link não abriu no navegador');
 }

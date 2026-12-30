@@ -72,4 +72,4 @@ jobs:
       - env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           V=$(sed -n "s/.*versionName '\(.*\)'/\1/p" build.gradle)
-          gh release create "v$V" montou-comeu-bem.apk --target main --title "Montou, comeu bem $V" --notes-file NOTAS.md
+          gh release create "v$V" montou-comeu-bem.apk --target main --title "Cabeçuda Life $V" --notes-file NOTAS.md

@@ -1,6 +1,6 @@
-# Montou, comeu bem
+# Cabeçuda Life
 
-App Android para montar o prato, seguir receitas simples, se mexer em casa e marcar a semana. Sem balança e sem contagem de calorias.
+App Android para montar o prato, anotar a água, seguir receitas simples, se mexer em casa e marcar a semana. Sem balança e sem contagem de calorias.
 
 ## Baixar
 
@@ -14,7 +14,9 @@ No iPhone, use a versão de navegador: https://montou-comeu-bem.vercel.app
 
 ## O que tem
 
-- Prato do dia, receitas e cardápio da semana com medidas caseiras
+- Prato do dia em 3D, com a medida caseira de cada comida
+- Copo de água animado e total de ml do dia
+- 10 ideias para cada refeição e cardápio da semana
 - Cronômetro da bicicleta e exercícios em casa
 - Marcações da semana, registro de energia, sono e ânimo, e álbum de fotos
 - Desafio de 30 dias sem doce e momento de reflexão
@@ -26,4 +28,4 @@ O app não pede permissão de internet: tudo que a pessoa marca, escreve e fotog
 
 A página fica em `src/main/assets/www`. `MainActivity.java` só abre essa página. Cada envio para a `main` monta o APK, testa em Android simulado e deixa o resultado na branch `montagem`. Para lançar: aumente `versionCode` e `versionName`, assine o APK e envie como `montou-comeu-bem.apk` na branch `lancamento`.
 
-Os créditos das fotos estão no rodapé do app. Fonte Nunito sob a licença SIL Open Font License.
+Os créditos das fotos estão no rodapé do app. Fonte Nunito sob a licença SIL Open Font License. Three.js sob a licença MIT.

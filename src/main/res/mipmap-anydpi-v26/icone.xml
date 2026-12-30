@@ -1,5 +1,5 @@
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@color/icone_fundo" />
-    <!-- recuo para o prato caber inteiro no corte redondo -->
-    <foreground><inset android:drawable="@drawable/icone" android:inset="10%" /></foreground>
+    <!-- icone.png já traz a margem que o corte redondo pede -->
+    <foreground android:drawable="@drawable/icone" />
 </adaptive-icon>
