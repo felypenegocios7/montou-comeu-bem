@@ -1,0 +1,35 @@
+error: closed
+node:internal/errors:983
+  const err = new Error(message);
+              ^
+
+Error: Command failed: adb exec-out screencap -p
+error: closed
+
+    at genericNodeError (node:internal/errors:983:15)
+    at wrappedFn (node:internal/errors:537:14)
+    at checkExecSyncError (node:child_process:916:11)
+    at execFileSync (node:child_process:952:15)
+    at tela (file:///home/runner/work/montou-comeu-bem/montou-comeu-bem/teste/app.mjs:5:47)
+    at file:///home/runner/work/montou-comeu-bem/montou-comeu-bem/teste/app.mjs:8:57 {
+  status: 255,
+  signal: null,
+  output: [
+    null,
+    Buffer(0) [Uint8Array] [],
+    Buffer(14) [Uint8Array] [
+      101, 114, 114, 111, 114,
+       58,  32,  99, 108, 111,
+      115, 101, 100,  10
+    ]
+  ],
+  pid: 2928,
+  stdout: Buffer(0) [Uint8Array] [],
+  stderr: Buffer(14) [Uint8Array] [
+    101, 114, 114, 111, 114,
+     58,  32,  99, 108, 111,
+    115, 101, 100,  10
+  ]
+}
+
+Node.js v22.23.5
