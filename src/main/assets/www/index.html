@@ -50,8 +50,8 @@ nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stro
 #lista li{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--linha)}
 #lista div{flex:1}#lista b{display:block;overflow-wrap:anywhere}#lista span{color:var(--soft)}
 #lista button,#meta button{flex:none;width:46px;height:46px;padding:0;font-size:22px}
-#formoutra{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin-top:16px}
-#formoutra label{display:block;padding:0;border:0;font-weight:800;flex:1 1 170px}#formoutra input{display:block;width:100%;height:48px;margin-top:6px;font:600 18px/1.5 Nunito,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--linha);border-radius:14px;padding:8px 12px;accent-color:auto}
+#formoutra{display:flex;flex-wrap:wrap;align-items:end;gap:10px}#prato #avisoprato{margin:10px 0 18px}
+#formoutra label{display:block;padding:0;border:0;font-weight:800;flex:1 1 84px}#formoutra label:first-child{flex-basis:100%}#formoutra label:nth-child(3){flex-basis:146px}#formoutra label select{padding-inline:8px}#formoutra :is(input,select){display:block;width:100%;height:48px;margin-top:6px;font:600 18px/1.5 Nunito,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--linha);border-radius:14px;padding:8px 12px;accent-color:auto}
 #meta{display:flex;align-items:center;gap:10px;margin:14px 0 4px;font-weight:800}#meta span{flex:0 1 9.5em;text-align:center;font-variant-numeric:tabular-nums}
 #calendario{background:var(--bg)}
 .mes{margin-top:22px;padding:clamp(10px,3.4vw,28px);border:2px solid var(--linha);border-radius:24px;background:var(--card)}
@@ -232,18 +232,18 @@ nav{transition:translate .35s cubic-bezier(.2,.8,.2,1),visibility .35s}nav a{tra
 <section id="prato">
 <div class="painel">
 <h2>O que você comeu?</h2>
-<p>Escolha a refeição e toque no que foi para o prato. As gramas são aproximadas: não precisa pesar nada.</p>
+<p>Escolha a refeição e toque no que foi para o prato, ou escreva o alimento e, se souber, a medida. As gramas são aproximadas: não precisa pesar nada.</p>
 <div class="linha" id="refs"></div>
 </div>
 <div id="palco"><canvas role="img" aria-label="Prato em 3D"></canvas><p id="vazio">Prato vazio.<br>Toque nas comidas aqui embaixo.</p></div>
 <p id="giraprato">Arraste para girar o prato</p>
 <div class="painel">
+<form id="formoutra"><label>Escreva o alimento<input id="outracomida" maxlength="40" required placeholder="Ex.: arroz"></label><label>Quanto?<input type="number" id="quanto" inputmode="decimal" min="0.5" max="2000" step="any" placeholder="150"></label><label>Medida<select id="unidade"></select></label><button>Pôr no prato</button></form>
+<p id="avisoprato" role="status"></p>
 <div class="linha" id="grupos" role="group" aria-label="Tipo de comida"></div>
 <div class="linha" id="comidas"></div>
 <h3 id="nomeprato"></h3>
 <ul id="lista"></ul>
-<p id="avisoprato" role="status"></p>
-<form id="formoutra"><label>Comeu outra coisa?<input id="outracomida" maxlength="40" required placeholder="Ex.: pizza"></label><button>Pôr no prato</button></form>
 </div>
 </section>
 
@@ -512,10 +512,19 @@ botoes($('temas'),TEMAS.map(t=>t[1]),i=>{S.tema=TEMAS[i][0];salva();tema()});tem
 const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 const hoje=()=>iso(new Date());
-// Prato: S.pratos[dia][refeição] = [[comida, unidades], ...]; comida fora da lista começa com *
+// Prato: S.pratos[dia][refeição] = [[comida, quantidade, medida escrita], ...]; sem medida escrita vale a unidade de COMIDAS; comida fora da lista começa com *
 const hora=new Date().getHours();let ref=hora<10?0:hora<15?1:hora<18?2:3,grupo=0;
 const noprato=()=>S.pratos[hoje()]?.[ref]||[],tipo=k=>COMIDAS[k]?.[1]||'outra',nomede=k=>COMIDAS[k]?.[0]||k.slice(1);
-const medida=(k,q)=>{const c=COMIDAS[k];return c?`${q} ${q===1?c[2]:c[3]} · ${c[4]*q} g`:'sem medida'};
+const UNIDADES={g:'g',ml:'ml','colher de sopa':'colheres de sopa',concha:'conchas',fatia:'fatias','pedaço':'pedaços',unidade:'unidades',copo:'copos'},fino=u=>u==='g'||u==='ml';
+const num=(q,um,varios)=>q.toLocaleString('pt-BR',{maximumFractionDigits:1})+' '+(q<2?um:varios);
+const curta=([k,q,u])=>u?num(q,u,UNIDADES[u]):COMIDAS[k]?num(Math.round(COMIDAS[k][4]*q),'g','g'):'';
+const medida=x=>{const c=COMIDAS[x[0]];return c&&!x[2]?num(x[1],c[2],c[3])+' · '+curta(x):curta(x)||'sem medida'};
+// Quantas peças o 3D desenha
+const pecas=([k,q,u])=>{const c=COMIDAS[k];return c?Math.max(1,Math.min(15,Math.round(u==='g'?q/c[4]:u?c[5]:q))):1};
+const limpo=v=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[-\s]+/g,' ').trim();
+// "arroz", "Batata doce" e "bananas" viram a comida da lista; nome que serve para duas ("carne") fica como foi escrito
+const reconhece=v=>{const ks=Object.keys(COMIDAS),nome=k=>limpo(COMIDAS[k][0]);for(const n of [limpo(v),limpo(v).replace(/s$/,'')]){const c=ks.filter(k=>nome(k).startsWith(n+' ')),k=ks.find(k=>nome(k)===n)||ks.find(k=>k===n)||(c.length===1&&c[0]);if(k)return k}};
+console.assert(reconhece('Arroz')==='arroz'&&reconhece('batata doce')==='batatadoce'&&reconhece('Bananas')==='banana'&&!reconhece('carne')&&!reconhece('pizza'),'comida escrita reconhecida errado');
 const ORDEM=['leg','prot','carbo','fei','ext','outra'];
 const poe=l=>{const d=hoje();S.aberto[d]=1;S.pratos[d]={...S.pratos[d],[ref]:l.sort((a,b)=>ORDEM.indexOf(tipo(a[0]))-ORDEM.indexOf(tipo(b[0])))};salva();prato();calendario()};
 const prato=()=>{const l=noprato();aceso($('refs'),ref);aceso($('grupos'),grupo);$('vazio').hidden=!!l.length;
@@ -523,14 +532,20 @@ const ks=Object.keys(COMIDAS).filter(k=>tipo(k)===GRUPOS[grupo][0]);botoes($('co
 if(a.some(x=>x[0]===k))poe(a.filter(x=>x[0]!==k));else if(cabe())poe([...a,[k,COMIDAS[k][5]]]);$('comidas').children[i].focus({preventScroll:true})});
 [...$('comidas').children].forEach((b,i)=>b.setAttribute('aria-pressed',l.some(x=>x[0]===ks[i])));
 $('nomeprato').textContent=MAIS[ref][0]+(l.length?'':': nada no prato ainda');
-$('lista').replaceChildren(...l.map(([k,q],i)=>{const li=document.createElement('li'),d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('span');b.textContent=nomede(k);s.textContent=medida(k,q);d.append(b,s);li.append(d);
-const bt=(t,r,f)=>{const x=document.createElement('button');x.textContent=t;x.setAttribute('aria-label',r+' '+nomede(k));x.onclick=()=>{f();$('lista').children[Math.min(i,$('lista').children.length-1)]?.querySelector('button').focus({preventScroll:true})};li.append(x)};
-bt(q>1?'−':'×',q>1?'Diminuir':'Tirar',()=>poe(q>1?l.map(x=>x[0]===k?[k,q-1]:x):l.filter(x=>x[0]!==k)));if(COMIDAS[k]&&q<15)bt('+','Aumentar',()=>poe(l.map(x=>x[0]===k?[k,q+1]:x)));return li}));
-document.querySelector('#palco canvas').setAttribute('aria-label','Prato em 3D: '+(l.map(([k,q])=>nomede(k)+', '+medida(k,q)).join('; ')||'vazio'));
-window.prato3d?.(l.map(([k,q])=>{const c=COMIDAS[k],g=c?c[4]*q+' g':'';return{chave:k,tipo:tipo(k),q,cheio:c?c[5]:1,nota:!c?nomede(k).slice(0,14):l.length<5?c[0].split(' ')[0]+' '+g:g}}))};
+$('lista').replaceChildren(...l.map((x,i)=>{const [k,q,u]=x,ps=fino(u)?10:1,novo=n=>poe(l.map(y=>y===x?[k,n,...u?[u]:[]]:y)),li=document.createElement('li'),d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('span');b.textContent=nomede(k);s.textContent=medida(x);d.append(b,s);li.append(d);
+const bt=(t,r,f)=>{const e=document.createElement('button');e.textContent=t;e.setAttribute('aria-label',r+' '+nomede(k));e.onclick=()=>{f();$('lista').children[Math.min(i,$('lista').children.length-1)]?.querySelector('button').focus({preventScroll:true})};li.append(e)};
+bt(q>ps?'−':'×',q>ps?'Diminuir':'Tirar',()=>q>ps?novo(q-ps):poe(l.filter(y=>y!==x)));if(u?q+ps<=(fino(u)?2000:50):COMIDAS[k]&&q<15)bt('+','Aumentar',()=>novo(q+ps));return li}));
+document.querySelector('#palco canvas').setAttribute('aria-label','Prato em 3D: '+(l.map(x=>nomede(x[0])+', '+medida(x)).join('; ')||'vazio'));
+window.prato3d?.(l.map(x=>{const k=x[0],c=COMIDAS[k],g=curta(x).replace(' de sopa','');return{chave:k,tipo:tipo(k),q:pecas(x),cheio:c?c[5]:1,nota:!c?(g?nomede(k).split(' ')[0].slice(0,14)+' '+g:nomede(k).slice(0,14)):l.length<5?c[0].split(' ')[0]+' '+g:g}}))};
 const cabe=()=>{if(noprato().length<8)return true;$('avisoprato').textContent='Cabem 8 comidas no prato. Tire uma para pôr outra.'};
 botoes($('refs'),MAIS.map(m=>m[0]),i=>{ref=i;$('avisoprato').textContent='';prato()});botoes($('grupos'),GRUPOS.map(g=>g[1]),i=>{grupo=i;prato()});
-$('formoutra').onsubmit=e=>{e.preventDefault();const v=$('outracomida').value.trim();if(!v||!cabe())return;const a=noprato();if(!a.some(x=>x[0]==='*'+v))poe([...a,['*'+v,1]]);$('outracomida').value='';$('outracomida').blur()};
+$('unidade').innerHTML=Object.keys(UNIDADES).map(u=>`<option value="${u}">${{g:'gramas (g)',ml:'ml'}[u]||u}</option>`).join('');
+$('unidade').onchange=e=>$('quanto').max=fino(e.target.value)?2000:50;
+// "3 unidades" de ovo são 3 ovos; de tomate não são 3 rodelas
+const INTEIRA=/^(filé|coxa|bife|bisteca|gomo|ovo|almôndega|batata média|pão|banana|maçã|laranja|pote)$/;
+$('formoutra').onsubmit=e=>{e.preventDefault();const v=$('outracomida').value.trim(),q=Number($('quanto').value),u=$('unidade').value,a=noprato();if(!v)return;
+const k=reconhece(v)||a.find(x=>limpo(nomede(x[0]))===limpo(v))?.[0]||'*'+v,c=COMIDAS[k],x=!q?[k,c?c[5]:1]:c&&(u===c[2]||u==='unidade'&&INTEIRA.test(c[2]))?[k,q]:[k,q,u],ja=a.some(y=>y[0]===k);
+if(!ja&&!cabe())return;if(!ja||q)poe(ja?a.map(y=>y[0]===k?x:y):[...a,x]);$('avisoprato').textContent=nomede(k)+' no prato: '+medida(noprato().find(y=>y[0]===k))+'.';$('outracomida').value=$('quanto').value='';document.activeElement.blur()};
 addEventListener('prato3d',prato);
 // O 3D é pesado: espera a capa terminar de entrar
 setTimeout(()=>import('./prato3d.js').catch(()=>{$('palco').hidden=true}),1300);
@@ -649,7 +664,7 @@ $('grade').innerHTML='<span></span>'.repeat(vazios)+Array.from({length:total},(_
 const r=analisa(escolhido),eh=escolhido===h;$('qualanalise').textContent=(eh?'Hoje, ':'')+porextenso(escolhido);$('selo').className='selo '+r.cor;$('selo').textContent=eh?`Até agora: ${r.n} de 4`:ROTULO[r.cor][0]+(r.cor?`: ${r.n} de 4`:'');
 $('analise').innerHTML=r.itens.map(([t,f,x])=>`<li data-s="${f?'✓':'–'}">${t}<span>${x}</span></li>`).join('');
 $('calsem').setAttribute('aria-pressed',docede(escolhido)==='sem');$('calteve').setAttribute('aria-pressed',docede(escolhido)==='teve');
-const p=S.pratos[escolhido]||{};$('comidodia').replaceChildren(...MAIS.flatMap((x,i)=>{if(!p[i]?.length)return[];const e=document.createElement('p'),b=document.createElement('b');b.textContent=x[0]+': ';e.append(b,p[i].map(([k,q])=>nomede(k)+(COMIDAS[k]?` (${COMIDAS[k][4]*q} g)`:'')).join(', '));return[e]}));
+const p=S.pratos[escolhido]||{};$('comidodia').replaceChildren(...MAIS.flatMap((x,i)=>{if(!p[i]?.length)return[];const e=document.createElement('p'),b=document.createElement('b');b.textContent=x[0]+': ';e.append(b,p[i].map(x=>nomede(x[0])+(curta(x)?` (${curta(x)})`:'')).join(', '));return[e]}));
 const o=passo(h,-1),c=analisa(o).cor;$('ontem').textContent=c?'Ontem: '+{verde:'dia verde, você fez certo!',amarelo:'dia amarelo, feito pela metade. Já conta.',vermelho:'nada marcado. Tudo bem, hoje é outro dia.'}[c]:''};
 $('grade').onclick=e=>{const b=e.target.closest('button');if(!b)return;escolhido=b.dataset.d;calendario();$('grade').querySelector(`[data-d="${escolhido}"]`).focus({preventScroll:true})};
 const pulames=n=>{mes=new Date(mes.getFullYear(),mes.getMonth()+n,1);calendario()};$('mesantes').onclick=()=>pulames(-1);$('mesdepois').onclick=()=>pulames(1);

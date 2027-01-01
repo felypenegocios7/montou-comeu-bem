@@ -14,7 +14,7 @@ No iPhone, use a versão de navegador: https://montou-comeu-bem.vercel.app
 
 ## O que tem
 
-- Prato em 3D montado com o que foi comido, com as gramas aproximadas
+- Prato em 3D montado com o que foi comido, com as gramas aproximadas ou a medida escrita
 - Copo de água animado, total de ml e meta do dia
 - Calendário que pinta cada dia de verde, amarelo ou vermelho
 - 10 ideias para cada refeição e cardápio da semana
