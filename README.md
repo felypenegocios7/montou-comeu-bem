@@ -14,8 +14,9 @@ No iPhone, use a versão de navegador: https://montou-comeu-bem.vercel.app
 
 ## O que tem
 
-- Prato do dia em 3D, com a medida caseira de cada comida
-- Copo de água animado e total de ml do dia
+- Prato em 3D montado com o que foi comido, com as gramas aproximadas
+- Copo de água animado, total de ml e meta do dia
+- Calendário que pinta cada dia de verde, amarelo ou vermelho
 - 10 ideias para cada refeição e cardápio da semana
 - Cronômetro da bicicleta e exercícios em casa
 - Marcações da semana, registro de energia, sono e ânimo, e álbum de fotos
